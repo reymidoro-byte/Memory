@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Memory Test</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-light: #273449;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #38bdf8;
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.16);
+      --success-text: #6ee7b7;
+      --error: #ef4444;
+      --error-bg: rgba(239, 68, 68, 0.16);
+      --error-text: #fca5a5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 18px 24px;
+    }
+
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* Menu Screen */
+    .menu-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .hero {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 72px;
+      height: 72px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.35);
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.96rem;
+      line-height: 1.5;
+      max-width: 320px;
+    }
+
+    .rules-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rule-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      color: #e2e8f0;
+    }
+
+    .rule-num {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .strip-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .strip-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .strip-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 16px 20px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Quiz Top Header */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .q-counter {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .score-mini {
+      display: flex;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .pill-correct {
+      color: var(--success-text);
+      background: var(--success-bg);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .pill-wrong {
+      color: var(--error-text);
+      background: var(--error-bg);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .btn-exit {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--surface);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #38bdf8);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Memorization / Show Screen */
+    .show-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .phrase-step {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    .dots {
+      display: flex;
+      gap: 10px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--surface-light);
+      border: 1px solid var(--border);
+      transition: all 0.2s ease;
+    }
+
+    .dot.done {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .dot.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: scale(1.25);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
+    }
+
+    .phrase-card {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 52px 24px 36px;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .phrase-text {
+      font-size: 2.5rem;
+      font-weight: 800;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .phrase-num {
+      color: var(--accent);
+      margin-right: 10px;
+    }
+
+    .phrase-word {
+      color: var(--text);
+      text-transform: lowercase;
+    }
+
+    .phrase-anim {
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.88) translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .timer-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-bar {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #3b82f6);
+      transform-origin: left center;
+      border-radius: 999px;
+    }
+
+    @keyframes shrinkBar {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
+    }
+
+    .show-hint {
+      font-size: 0.88rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Question Screen */
+    .question-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 20px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .q-label {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .q-text {
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .q-text .highlight-word {
+      color: var(--accent);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      width: 100%;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      min-height: 58px;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-letter {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--surface-light);
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .opt-value {
+      flex: 1;
+      font-size: 1.35rem;
+      font-weight: 800;
+      text-align: center;
+      padding-right: 32px;
+    }
+
+    .option-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success-text);
+    }
+
+    .option-btn.correct .opt-letter {
+      background: var(--success);
+      color: #052e16;
+    }
+
+    .option-btn.wrong {
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: var(--error-text);
+    }
+
+    .option-btn.wrong .opt-letter {
+      background: var(--error);
+      color: #fff;
+    }
+
+    .option-btn.dimmed {
+      opacity: 0.45;
+    }
+
+    .feedback-box {
+      display: none;
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      border: 1px solid transparent;
+      line-height: 1.45;
+    }
+
+    .feedback-box.show {
+      display: block;
+      animation: popIn 0.22s ease;
+    }
+
+    .feedback-box.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success-text);
+    }
+
+    .feedback-box.wrong {
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: var(--error-text);
+    }
+
+    .feedback-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .feedback-detail {
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+
+    .next-wrap {
+      margin-top: auto;
+      padding-top: 18px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Result Screen */
+    .result-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+      text-align: center;
+    }
+
+    .result-badge {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 12px 28px rgba(16, 185, 129, 0.3);
+    }
+
+    .result-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .res-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px 14px;
+    }
+
+    .res-card.correct {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: var(--success-bg);
+    }
+
+    .res-card.wrong {
+      border-color: rgba(239, 68, 68, 0.5);
+      background: var(--error-bg);
+    }
+
+    .res-number {
+      font-size: 2.6rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .res-card.correct .res-number {
+      color: var(--success-text);
+    }
+
+    .res-card.wrong .res-number {
+      color: var(--error-text);
+    }
+
+    .res-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 6px;
+    }
+
+    .accuracy-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+    }
+
+    .accuracy-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .result-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+
+    <!-- MENU SCREEN -->
+    <section id="screen-menu" class="screen active">
+      <div class="menu-content">
+        <div class="hero">
+          <div class="logo-badge">MT</div>
+          <h1>Memory Test</h1>
+          <p class="subtitle">Latih fokus dan daya ingat angka serta kata benda dengan tantangan cepat 30 soal.</p>
+        </div>
+
+        <div class="stats-strip">
+          <div class="strip-box">
+            <div class="strip-val">30</div>
+            <div class="strip-label">Total Soal</div>
+          </div>
+          <div class="strip-box">
+            <div class="strip-val">5</div>
+            <div class="strip-label">Kalimat / Soal</div>
+          </div>
+          <div class="strip-box">
+            <div class="strip-val">3 dtk</div>
+            <div class="strip-label">Durasi Tampil</div>
+          </div>
+        </div>
+
+        <div class="rules-card">
+          <div class="rule-item">
+            <span class="rule-num">1</span>
+            <span>Akan muncul 5 kalimat berisi 2 angka dan 1 kata acak secara bergantian setiap 3 detik.</span>
+          </div>
+          <div class="rule-item">
+            <span class="rule-num">2</span>
+            <span>Hafalkan angka pada setiap kata benda yang tampil (contoh: <b>28 kerbau</b>, <b>31 rusa</b>).</span>
+          </div>
+          <div class="rule-item">
+            <span class="rule-num">3</span>
+            <span>Jawab pertanyaan dengan memilih 1 dari 5 pilihan angka yang tersedia hingga 30 soal selesai.</span>
+          </div>
+        </div>
+
+        <button id="btn-start" class="btn btn-primary" type="button">Mulai</button>
+      </div>
+    </section>
+
+    <!-- SHOW PHRASES SCREEN -->
+    <section id="screen-show" class="screen">
+      <div class="top-bar">
+        <span class="q-counter" id="show-q-counter">Soal 1 / 30</span>
+        <button id="btn-exit-show" class="btn-exit" type="button">Menu</button>
+      </div>
+      <div class="progress-track">
+        <div id="show-progress" class="progress-fill"></div>
+      </div>
+
+      <div class="show-body">
+        <div class="phrase-step" id="phrase-step">Kalimat 1 / 5</div>
+        <div class="dots" id="phrase-dots">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+
+        <div class="phrase-card">
+          <div id="phrase-display" class="phrase-text">
+            <span class="phrase-num">28</span><span class="phrase-word">kerbau</span>
+          </div>
+          <div class="timer-track">
+            <div id="timer-bar" class="timer-bar"></div>
+          </div>
+        </div>
+
+        <p class="show-hint">Hafalkan angka dan kata benda yang muncul</p>
+      </div>
+    </section>
+
+    <!-- QUESTION SCREEN -->
+    <section id="screen-question" class="screen">
+      <div class="top-bar">
+        <span class="q-counter" id="quiz-q-counter">Soal 1 / 30</span>
+        <div class="score-mini">
+          <span class="pill-correct" id="mini-correct">✓ 0</span>
+          <span class="pill-wrong" id="mini-wrong">✗ 0</span>
+        </div>
+        <button id="btn-exit-quiz" class="btn-exit" type="button">Menu</button>
+      </div>
+      <div class="progress-track">
+        <div id="quiz-progress" class="progress-fill"></div>
+      </div>
+
+      <div class="question-card">
+        <div class="q-label">Pertanyaan</div>
+        <div class="q-text" id="question-text">Berapa banyak kerbau?</div>
+      </div>
+
+      <div id="options-list" class="options-list"></div>
+
+      <div id="feedback-box" class="feedback-box" role="status" aria-live="polite">
+        <div id="feedback-title" class="feedback-title"></div>
+        <div id="feedback-detail" class="feedback-detail"></div>
+      </div>
+
+      <div class="next-wrap">
+        <button id="btn-next" class="btn btn-primary hidden" type="button">Lanjut</button>
+      </div>
+    </section>
+
+    <!-- RESULT SCREEN -->
+    <section id="screen-result" class="screen">
+      <div class="result-body">
+        <div>
+          <div class="result-badge">✓</div>
+          <h1 style="margin-top: 16px;">Tes Selesai!</h1>
+          <p class="subtitle" style="margin: 8px auto 0;">Berikut hasil akhir dari 30 soal memory test.</p>
+        </div>
+
+        <div class="result-cards">
+          <div class="res-card correct">
+            <div class="res-number" id="res-correct">0</div>
+            <div class="res-label">Jawaban Benar</div>
+          </div>
+          <div class="res-card wrong">
+            <div class="res-number" id="res-wrong">0</div>
+            <div class="res-label">Jawaban Salah</div>
+          </div>
+        </div>
+
+        <div class="accuracy-box">
+          <span>Tingkat Akurasi</span>
+          <span class="accuracy-val" id="res-accuracy">0%</span>
+        </div>
+
+        <div class="result-actions">
+          <button id="btn-restart" class="btn btn-primary" type="button">Mulai Lagi</button>
+          <button id="btn-back-menu" class="btn btn-secondary" type="button">Kembali ke Menu</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const TOTAL_QUESTIONS = 30;
+    const PHRASES_PER_QUESTION = 5;
+    const DISPLAY_DURATION_MS = 3000;
+    const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+
+    // 160 kata benda unik sehingga setiap kalimat dalam 30 soal (150 kalimat) selalu berbeda
+    const WORD_BANK = [
+      // Hewan (40)
+      'kerbau', 'rusa', 'kuda', 'sapi', 'kambing', 'domba', 'gajah', 'harimau', 'singa', 'zebra',
+      'jerapah', 'monyet', 'kelinci', 'kucing', 'anjing', 'ayam', 'bebek', 'angsa', 'merpati', 'elang',
+      'belalang', 'penyu', 'buaya', 'katak', 'cicak', 'hiu', 'udang', 'kepiting', 'tupai', 'landak',
+      'rubah', 'beruang', 'panda', 'kanguru', 'unta', 'keledai', 'semut', 'lebah', 'capung', 'komodo',
+      // Buah & Sayur (35)
+      'apel', 'jeruk', 'mangga', 'pisang', 'anggur', 'melon', 'semangka', 'nanas', 'pepaya', 'jambu',
+      'durian', 'salak', 'rambutan', 'duku', 'sawo', 'kiwi', 'pir', 'lemon', 'alpukat', 'kelapa',
+      'kurma', 'stroberi', 'ceri', 'tomat', 'wortel', 'kentang', 'cabai', 'terong', 'jagung', 'timun',
+      'labu', 'leci', 'kubis', 'brokoli', 'nangka',
+      // Benda & Pakaian (45)
+      'buku', 'pensil', 'pulpen', 'penghapus', 'penggaris', 'gunting', 'meja', 'kursi', 'lampu', 'jam',
+      'piring', 'gelas', 'sendok', 'garpu', 'pisau', 'mangkuk', 'cangkir', 'botol', 'ember', 'sapu',
+      'bantal', 'selimut', 'kasur', 'lemari', 'cermin', 'handuk', 'sisir', 'senter', 'sikat', 'kunci',
+      'gembok', 'payung', 'kacamata', 'arloji', 'topi', 'baju', 'celana', 'jaket', 'sepatu', 'sandal',
+      'tas', 'dompet', 'kotak', 'karung', 'keranjang',
+      // Kendaraan, Alat & Lainnya (40)
+      'mobil', 'motor', 'sepeda', 'bus', 'truk', 'perahu', 'kapal', 'pesawat', 'kereta', 'becak',
+      'delman', 'palu', 'obeng', 'tang', 'paku', 'baut', 'mur', 'gergaji', 'bor', 'cangkul',
+      'sekop', 'kapak', 'tangga', 'roda', 'ban', 'rantai', 'kompas', 'pita', 'kipas', 'radio',
+      'telepon', 'kamera', 'gitar', 'drum', 'bola', 'balon', 'koin', 'batu', 'daun', 'bunga'
+    ];
+
+    // Menyimpan kombinasi angka+kata lintas sesi agar "Mulai Lagi" selalu menghasilkan kalimat baru
+    const usedPairsHistory = new Set();
+
+    let questions = [];
+    let currentIndex = 0;
+    let correctCount = 0;
+    let wrongCount = 0;
+    let answered = false;
+    let displayTimer = null;
+    let sessionId = 0;
+
+    // Elements
+    const screens = {
+      menu: document.getElementById('screen-menu'),
+      show: document.getElementById('screen-show'),
+      question: document.getElementById('screen-question'),
+      result: document.getElementById('screen-result')
+    };
+
+    const showQCounter = document.getElementById('show-q-counter');
+    const showProgress = document.getElementById('show-progress');
+    const phraseStep = document.getElementById('phrase-step');
+    const phraseDots = document.querySelectorAll('#phrase-dots .dot');
+    const phraseDisplay = document.getElementById('phrase-display');
+    const timerBar = document.getElementById('timer-bar');
+
+    const quizQCounter = document.getElementById('quiz-q-counter');
+    const quizProgress = document.getElementById('quiz-progress');
+    const miniCorrect = document.getElementById('mini-correct');
+    const miniWrong = document.getElementById('mini-wrong');
+    const questionText = document.getElementById('question-text');
+    const optionsList = document.getElementById('options-list');
+    const feedbackBox = document.getElementById('feedback-box');
+    const feedbackTitle = document.getElementById('feedback-title');
+    const feedbackDetail = document.getElementById('feedback-detail');
+    const btnNext = document.getElementById('btn-next');
+
+    const resCorrect = document.getElementById('res-correct');
+    const resWrong = document.getElementById('res-wrong');
+    const resAccuracy = document.getElementById('res-accuracy');
+
+    function showScreen(name) {
+      Object.values(screens).forEach(el => el.classList.remove('active'));
+      screens[name].classList.add('active');
+    }
+
+    function clearDisplayTimer() {
+      if (displayTimer !== null) {
+        clearTimeout(displayTimer);
+        displayTimer = null;
+      }
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function randomTwoDigit() {
+      return Math.floor(Math.random() * 90) + 10; // 10 - 99
+    }
+
+    function vibrate(pattern) {
+      try {
+        if (navigator.vibrate) navigator.vibrate(pattern);
+      } catch (_) {}
+    }
+
+    function generateQuestions() {
+      if (usedPairsHistory.size > 10000) {
+        usedPairsHistory.clear();
+      }
+
+      const shuffledWords = shuffle(WORD_BANK);
+      const generated = [];
+
+      for (let q = 0; q < TOTAL_QUESTIONS; q++) {
+        const items = [];
+        const numbersInRound = new Set();
+
+        for (let i = 0; i < PHRASES_PER_QUESTION; i++) {
+          const word = shuffledWords[q * PHRASES_PER_QUESTION + i];
+          let num = randomTwoDigit();
+          let attempts = 0;
+
+          while (
+            (numbersInRound.has(num) || usedPairsHistory.has(`${num}-${word}`)) &&
+            attempts < 200
+          ) {
+            num = randomTwoDigit();
+            attempts++;
+          }
+
+          numbersInRound.add(num);
+          usedPairsHistory.add(`${num}-${word}`);
+          items.push({ number: num, word });
+        }
+
+        const target = items[Math.floor(Math.random() * items.length)];
+        const options = shuffle(items.map(item => item.number));
+
+        generated.push({ items, target, options });
+      }
+
+      return generated;
+    }
+
+    function startNewSession() {
+      sessionId++;
+      clearDisplayTimer();
+      questions = generateQuestions();
+      currentIndex = 0;
+      correctCount = 0;
+      wrongCount = 0;
+      answered = false;
+      updateMiniScore();
+      startMemorizationPhase(currentIndex, sessionId);
+    }
+
+    function updateMiniScore() {
+      miniCorrect.textContent = `✓ ${correctCount}`;
+      miniWrong.textContent = `✗ ${wrongCount}`;
+    }
+
+    function startMemorizationPhase(qIndex, activeSession) {
+      if (activeSession !== sessionId) return;
+      clearDisplayTimer();
+      showScreen('show');
+
+      const qNumber = qIndex + 1;
+      showQCounter.textContent = `Soal ${qNumber} / ${TOTAL_QUESTIONS}`;
+      showProgress.style.width = `${(qIndex / TOTAL_QUESTIONS) * 100}%`;
+
+      const items = questions[qIndex].items;
+
+      function showPhrase(pIndex) {
+        if (activeSession !== sessionId) return;
+
+        if (pIndex >= PHRASES_PER_QUESTION) {
+          showQuestionPhase(qIndex);
+          return;
+        }
+
+        const item = items[pIndex];
+        phraseStep.textContent = `Kalimat ${pIndex + 1} / ${PHRASES_PER_QUESTION}`;
+
+        phraseDots.forEach((dot, idx) => {
+          dot.classList.remove('active', 'done');
+          if (idx < pIndex) dot.classList.add('done');
+          else if (idx === pIndex) dot.classList.add('active');
+        });
+
+        phraseDisplay.classList.remove('phrase-anim');
+        phraseDisplay.innerHTML =
+          `<span class="phrase-num">${item.number}</span><span class="phrase-word">${item.word}</span>`;
+        void phraseDisplay.offsetWidth;
+        phraseDisplay.classList.add('phrase-anim');
+
+        timerBar.style.animation = 'none';
+        void timerBar.offsetWidth;
+        timerBar.style.animation = `shrinkBar ${DISPLAY_DURATION_MS}ms linear forwards`;
+
+        displayTimer = setTimeout(() => {
+          showPhrase(pIndex + 1);
+        }, DISPLAY_DURATION_MS);
+      }
+
+      showPhrase(0);
+    }
+
+    function showQuestionPhase(qIndex) {
+      clearDisplayTimer();
+      answered = false;
+      showScreen('question');
+
+      const q = questions[qIndex];
+      const qNumber = qIndex + 1;
+
+      quizQCounter.textContent = `Soal ${qNumber} / ${TOTAL_QUESTIONS}`;
+      quizProgress.style.width = `${(qIndex / TOTAL_QUESTIONS) * 100}%`;
+      questionText.innerHTML = `Berapa banyak <span class="highlight-word">${q.target.word}</span>?`;
+
+      feedbackBox.className = 'feedback-box';
+      feedbackTitle.textContent = '';
+      feedbackDetail.textContent = '';
+
+      btnNext.classList.add('hidden');
+      btnNext.textContent = qNumber === TOTAL_QUESTIONS ? 'Lihat Hasil' : 'Lanjut';
+
+      optionsList.innerHTML = '';
+      q.options.forEach((value, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn';
+        btn.dataset.value = value;
+        btn.innerHTML = `
+          <span class="opt-letter">${LETTERS[idx]}</span>
+          <span class="opt-value">${value}</span>
+        `;
+        btn.addEventListener('click', () => handleAnswer(value, btn));
+        optionsList.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(selectedValue, selectedBtn) {
+      if (answered) return;
+      answered = true;
+
+      const q = questions[currentIndex];
+      const correctValue = q.target.number;
+      const allButtons = optionsList.querySelectorAll('.option-btn');
+
+      allButtons.forEach(btn => {
+        btn.disabled = true;
+        const val = Number(btn.dataset.value);
+        if (val === correctValue) {
+          btn.classList.add('correct');
+        } else if (btn !== selectedBtn) {
+          btn.classList.add('dimmed');
+        }
+      });
+
+      if (selectedValue === correctValue) {
+        correctCount++;
+        feedbackBox.className = 'feedback-box show correct';
+        feedbackTitle.textContent = 'Jawaban Anda benar!';
+        feedbackDetail.textContent = `Jumlah ${q.target.word} memang ${correctValue}.`;
+        vibrate(40);
+      } else {
+        wrongCount++;
+        selectedBtn.classList.add('wrong');
+        feedbackBox.className = 'feedback-box show wrong';
+        feedbackTitle.textContent = 'Jawaban Anda salah!';
+        feedbackDetail.textContent = `Jawaban yang benar adalah ${correctValue} (${correctValue} ${q.target.word}).`;
+        vibrate([60, 40, 60]);
+      }
+
+      updateMiniScore();
+      quizProgress.style.width = `${((currentIndex + 1) / TOTAL_QUESTIONS) * 100}%`;
+      btnNext.classList.remove('hidden');
+    }
+
+    function showResultScreen() {
+      clearDisplayTimer();
+      showScreen('result');
+      resCorrect.textContent = correctCount;
+      resWrong.textContent = wrongCount;
+      const accuracy = Math.round((correctCount / TOTAL_QUESTIONS) * 100);
+      resAccuracy.textContent = `${accuracy}%`;
+    }
+
+    function returnToMenu(confirmNeeded = false) {
+      if (confirmNeeded && !confirm('Keluar dari tes? Progres soal saat ini akan direset.')) {
+        return;
+      }
+      sessionId++;
+      clearDisplayTimer();
+      showScreen('menu');
+    }
+
+    // Event Listeners
+    document.getElementById('btn-start').addEventListener('click', startNewSession);
+    document.getElementById('btn-restart').addEventListener('click', startNewSession);
+    document.getElementById('btn-back-menu').addEventListener('click', () => returnToMenu(false));
+    document.getElementById('btn-exit-show').addEventListener('click', () => returnToMenu(true));
+    document.getElementById('btn-exit-quiz').addEventListener('click', () => returnToMenu(true));
+
+    btnNext.addEventListener('click', () => {
+      if (currentIndex + 1 < TOTAL_QUESTIONS) {
+        currentIndex++;
+        startMemorizationPhase(currentIndex, sessionId);
+      } else {
+        showResultScreen();
+      }
+    });
+  </script>
+</body>
+</html>
